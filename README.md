@@ -12,8 +12,16 @@ A collection of tools for Open CAD Studio.
 | `XFZ` | Freeze the layer named like each xref |
 | `XTW` | Thaw the layer named like each xref |
 | `XFIX` | Move every xref reference onto the layer named like it (created if missing) and lock that layer |
-| `VPM` | Select a viewport on a layout, then run it: draws its outline (or clip boundary) as a polyline on layer `VP` in model space |
-| `VPSI` | Select a viewport on a layout, then run it: prints its scale as `VPSCALE = 1:N` |
+| `VPM` | Select a viewport on a layout (or, from MSPACE, run it and click inside the active viewport), then it draws its outline (or clip boundary) as a polyline on layer `VP` in model space |
+| `VPSI` | Select a viewport on a layout (or, from MSPACE, run it and click inside the active viewport), then it prints its scale as `VPSCALE = 1:N` |
+| `DSM` `DSMM` | Drawing scale for a drawing in metres / millimetres: asks for the scale factor (`2p5` = 2.5; the scale is named `1:2p5`), adds the annotation scale `1:N` (`1:Nm`), makes it current and sets `DIMSCALE` |
+| `3PB` `3PP` `3PV` | RL blocks / points at every level a 3D polyline crosses, and a block at every vertex (needs the `PNT` and `BH1` blocks) |
+| `3V` | A point at every vertex of the selected 2D / 3D polylines and at the ends of lines |
+| `3B` | Make breaklines: start and end elevation for a polyline, with repeat and contour-interval prediction |
+| `3P2P` `2P3P` `3P0` `3DF` `3DL` `S2P` | Convert selected objects: 3D to 2D polyline, 2D to 3D, flatten a 3D polyline, face / line / spline to 3D polyline |
+| `RLD` `RLG` | RL difference / grade between two picked points |
+| `CTM` `CTI` `CTS` `CCBL` | Contours: match RL and look, increment RLs, split into minor and major layers, layers and colours by RL |
+| `C*D` `ZXL` | Batch runner for this drawing; zoom extents on every layout |
 | `DVT` | Twisted view: pick two points for the desired horizontal; UCS and plan view turn to that line |
 
 ## Steal

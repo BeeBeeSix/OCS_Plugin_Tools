@@ -8,6 +8,18 @@
 //! validated table operations, as one undo step.
 
 mod aliases;
+mod batch;
+mod blocks;
+mod contours;
+mod dsm;
+mod jobs;
+mod levels;
+mod makebreak;
+mod polyconv;
+mod rl;
+mod s2p;
+mod splines;
+mod vpoints;
 mod dvt;
 mod help;
 mod model;
@@ -34,7 +46,7 @@ static MANIFEST: PluginManifest = PluginManifest {
     api_version: ApiVersion::CURRENT,
     ribbon_order: 120,
     xdata_apps: &[],
-    command_prefixes: &["STEAL", "DVT", "01", "02", "03", "04", "05", "06", "07", "08", "09", "ZE", "UV", "UW", "XFZ", "XTW", "XFIX", "VPM", "VPSI", "Y", "UC3", "3F", "AE", "C2", "DDE", "DLE", "F*", "O*", "LOF", "LON", "T*", "A*", "OL", "OE", "OI", "ON", "IB", "CB", "PG", "PGA", "CW", "PW", "T2M", "CLOUD", "UE", "UG", "UP", "UPS", "UGS", "VR", "VS", "ZD", "ZX", "ZP", "ZW", "ZO", "ZI", "Z8", "LOGO", "LOGF", "AH", "AV", "PUA", "PULI", "PUB", "TOOLSHELP"],
+    command_prefixes: &["STEAL", "DVT", "01", "02", "03", "04", "05", "06", "07", "08", "09", "ZE", "UV", "UW", "XFZ", "XTW", "XFIX", "VPM", "VPSI", "Y", "UC3", "3F", "AE", "C2", "DDE", "DLE", "F*", "O*", "LOF", "LON", "T*", "A*", "OL", "OE", "OI", "ON", "IB", "CB", "PG", "PGA", "CW", "PW", "T2M", "CLOUD", "UE", "UG", "UP", "UPS", "UGS", "VR", "VS", "ZD", "ZX", "ZP", "ZW", "ZO", "ZI", "Z8", "LOGO", "LOGF", "AH", "AV", "PUA", "PULI", "PUB", "TOOLSHELP", "DSM", "DSMM", "TTAPPLY", "3PB", "3PP", "3PV", "RLD", "RLG", "3P2P", "2P3P", "3P0", "3DF", "3DL", "S2P", "3V", "CTM", "CTI", "CTS", "CCBL", "3B", "C*D", "ZXL"],
 };
 
 /// Step-by-step log in the temp folder (%TEMP%\ocs-tools.log) so a silent failure can be diagnosed.
@@ -150,6 +162,50 @@ impl BuiltinPlugin for ToolsPlugin {
             aliases::run(host, cmd, act);
             return true;
         }
+        if cmd.eq_ignore_ascii_case(jobs::APPLY) {
+            jobs::apply(host, "Tools");
+            return true;
+        }
+        if let Some(c) = levels::command(cmd) {
+            levels::start(host, c);
+            return true;
+        }
+        if s2p::command(cmd) {
+            s2p::start(host);
+            return true;
+        }
+        if vpoints::command(cmd) {
+            vpoints::run(host);
+            return true;
+        }
+        if let Some((c, tag)) = polyconv::command(cmd) {
+            polyconv::run(host, c, tag);
+            return true;
+        }
+        if let Some(is_runner) = batch::command(cmd) {
+            if is_runner {
+                batch::start(host);
+            } else {
+                batch::run_zoom(host);
+            }
+            return true;
+        }
+        if makebreak::command(cmd) {
+            makebreak::start(host);
+            return true;
+        }
+        if let Some(c) = contours::command(cmd) {
+            contours::start(host, c);
+            return true;
+        }
+        if let Some(c) = rl::command(cmd) {
+            rl::start(host, c);
+            return true;
+        }
+        if let Some(units) = dsm::command(cmd) {
+            dsm::start(host, units);
+            return true;
+        }
         if let Some(c) = xref::command(cmd) {
             xref::run(host, c);
             return true;
@@ -237,6 +293,50 @@ impl CadModule for ToolsModule {
                     ],
                 },
                 RibbonGroup {
+                    title: "Scale",
+                    tools: vec![
+                        RibbonItem::LargeTool(ToolDef {
+                            id: "DSM",
+                            label: "DSM",
+                            icon: IconKind::Glyph("M"),
+                            event: ModuleEvent::Command("DSM".to_string()),
+                        }),
+                        RibbonItem::LargeTool(ToolDef {
+                            id: "DSMM",
+                            label: "DSMM",
+                            icon: IconKind::Glyph("m"),
+                            event: ModuleEvent::Command("DSMM".to_string()),
+                        }),
+                    ],
+                },
+                RibbonGroup {
+                    title: "3D polylines",
+                    tools: vec![tool("3PB", "B"), tool("3PP", "P"), tool("3PV", "V"), tool("3V", "v"), tool("3B", "3")],
+                },
+                RibbonGroup {
+                    title: "Convert",
+                    tools: vec![
+                        tool("3P2P", "2"),
+                        tool("2P3P", "3"),
+                        tool("3P0", "0"),
+                        tool("3DF", "F"),
+                        tool("3DL", "L"),
+                        tool("S2P", "S"),
+                    ],
+                },
+                RibbonGroup {
+                    title: "Contours",
+                    tools: vec![
+                        tool("RLD", "D"),
+                        tool("RLG", "G"),
+                        tool("CTM", "M"),
+                        tool("CTI", "I"),
+                        tool("CTS", "T"),
+                        tool("CCBL", "C"),
+                    ],
+                },
+                RibbonGroup { title: "Batch", tools: vec![tool("C*D", "*"), tool("ZXL", "Z")] },
+                RibbonGroup {
                     title: "Help",
                     tools: vec![RibbonItem::LargeTool(ToolDef {
                         id: "TOOLSHELP",
@@ -277,3 +377,13 @@ export_plugin!(ToolsPlugin);
 
 #[cfg(test)]
 mod tests;
+
+/// A large ribbon button that runs the command of the same name.
+fn tool(command: &'static str, glyph: &'static str) -> RibbonItem {
+    RibbonItem::LargeTool(ToolDef {
+        id: command,
+        label: command,
+        icon: IconKind::Glyph(glyph),
+        event: ModuleEvent::Command(command.to_string()),
+    })
+}

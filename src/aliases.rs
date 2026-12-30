@@ -132,14 +132,7 @@ pub fn run(host: &mut dyn HostApi, cmd: &str, act: Act) {
             host.execute_command("REGENALL");
         }
         Act::Zero(line) => {
-            host.modify_layer(LayerConfig {
-                name: "0".to_string(),
-                frozen: Some(false),
-                ..Default::default()
-            });
-            if let Err(e) = host.set_system_variable("CLAYER", HostSettingValue::Text("0".to_string())) {
-                host.push_error(&format!("{cmd}: could not make layer 0 current: {e}"));
-            }
+            layer_zero(host, cmd);
             crate::views::run_lines(host, cmd, line, false);
         }
         Act::Vars(vars) => {
@@ -149,6 +142,18 @@ pub fn run(host: &mut dyn HostApi, cmd: &str, act: Act) {
                 }
             }
         }
+    }
+}
+
+/// Thaw layer 0 and make it current (the lisp's `layer s 0`).
+pub fn layer_zero(host: &mut dyn HostApi, cmd: &str) {
+    host.modify_layer(LayerConfig {
+        name: "0".to_string(),
+        frozen: Some(false),
+        ..Default::default()
+    });
+    if let Err(e) = host.set_system_variable("CLAYER", HostSettingValue::Text("0".to_string())) {
+        host.push_error(&format!("{cmd}: could not make layer 0 current: {e}"));
     }
 }
 

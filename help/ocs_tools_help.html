@@ -56,11 +56,62 @@ td:first-child { white-space:nowrap; width:9rem; }
 </table>
 
 <h2>Viewports</h2>
-<div class="note">Select the viewport on a layout first, then run the command. Both commands only work on a layout tab, not on the Model tab.</div>
+<div class="note">Both commands only work on a layout tab, not on the Model tab. Select the viewport in paper space first, then run the command. Both also work from the model space of a layout viewport (MSPACE): select nothing, run the command and click inside the active viewport.</div>
 <table>
 <tr><th>Command</th><th>What it does</th></tr>
-<tr><td><code>VPM</code></td><td>Viewport to model space: draws a closed polyline on layer <code>VP</code> (colour 41) in model space, along the area the viewport shows. A viewport clipped to a polyline follows that boundary (arcs become straight segments). Perspective viewports are not supported.</td></tr>
-<tr><td><code>VPSI</code></td><td>Viewport scale information: prints <code>VPSCALE = 1:N</code>, with N = 1000 / (viewport height / view height), which assumes paper in mm and model in metres. With several viewports selected each is listed by number.</td></tr>
+<tr><td><code>VPM</code></td><td>Viewport to model space: draws a closed polyline on layer <code>VP</code> (colour 41) in model space, along the area the viewport shows. A viewport clipped to a polyline follows that boundary (arcs become straight segments). Perspective viewports are not supported. From MSPACE the viewport is found by your click: it is the one whose model-space outline contains the point (the smallest, if several do).</td></tr>
+<tr><td><code>VPSI</code></td><td>Viewport scale information: prints <code>VPSCALE = 1:N</code>, with N = 1000 / (viewport height / view height), which assumes paper in mm and model in metres. With several viewports selected each is listed by number. From MSPACE, click inside the active viewport: the scale appears in the prompt, and you can click inside other viewports to check them too. Press Enter to finish.</td></tr>
+</table>
+
+<h2>Drawing scale</h2>
+<p>Both commands ask for the scale factor in a small dialog. Type a decimal factor with <code>p</code> for the point, so <code>2p5</code> means 2.5 (a scale name cannot hold a point); a plain <code>2.5</code> works too. Both commands go back to the Model tab, add the annotation scale to the scale list if it is not there, make it the current annotation scale and set <code>DIMSCALE</code> to match.</p>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>DSM</code></td><td>Drawing in metres. A factor of 500 adds the scale <code>1:500m</code> (ratio 1:0.5) and sets <code>DIMSCALE</code> to 0.5.</td></tr>
+<tr><td><code>DSMM</code></td><td>Drawing in millimetres. A factor of 100 adds the scale <code>1:100</code> and sets <code>DIMSCALE</code> to 100; 2p5 adds <code>1:2p5</code> (ratio 1:2.5) and sets <code>DIMSCALE</code> to 2.5.</td></tr>
+</table>
+
+<h2>3D polylines, levels and breaklines</h2>
+<p>Commands that ask you to pick an object finish with the pick; Esc stops the ones that repeat.</p>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>3PB</code></td><td>Asks for an elevation increment, then you pick a 3D polyline: the <code>PNT</code> block (its attribute holds the RL) is placed on layer <code>PID</code> at every multiple of the increment the polyline crosses. The block must be in the drawing. Text decimals follow the increment: 1 or more gives whole numbers, 0.1 to 0.9 one decimal, below 0.1 two.</td></tr>
+<tr><td><code>3PP</code></td><td>The same, with points on the current layer (and <code>PDMODE</code> 32, <code>PDSIZE</code> 1 so they show).</td></tr>
+<tr><td><code>3PV</code></td><td>Pick a 3D polyline: the <code>BH1</code> block, with the RL to 3 decimals in its attribute, goes at every vertex, on the current layer.</td></tr>
+<tr><td><code>3V</code></td><td>Select polylines and lines first: a point goes at every vertex of the 2D and 3D polylines and at both ends of the lines, on the current layer. A position that comes up more than once gets one point.</td></tr>
+<tr><td><code>3B</code></td><td>Make breaklines. Pick a 3D or 2D polyline, give a start and an end elevation, and it becomes a 3D polyline with the elevation running evenly along its length. You can pick either elevation from a point instead. The dialog comes first, then you pick the polyline. Repeat goes on to the next polyline, starting where the last ended and ending one contour interval further on (the interval is remembered). A 2D polyline is replaced by a 3D one on the same layer.</td></tr>
+</table>
+<p>The blocks are placed at the scale of the current dimension scale (<code>DIMSCALE</code>).</p>
+
+<h2>Converting polylines</h2>
+<p>These work on the objects you have selected before running the command. Objects of other kinds are left alone.</p>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>3P2P</code></td><td>3D polylines to 2D polylines at the elevation of their first vertex, on the same layer.</td></tr>
+<tr><td><code>2P3P</code></td><td>2D polylines (lightweight or heavy) to 3D polylines at their elevation, on the same layer.</td></tr>
+<tr><td><code>3P0</code></td><td>Flatten 3D polylines to the elevation of their first vertex. They keep their layer and properties.</td></tr>
+<tr><td><code>3DF</code></td><td>3D faces to closed 3D polylines (five vertices), on the same layer.</td></tr>
+<tr><td><code>3DL</code></td><td>Lines to 3D polylines, on the same layer and coloured red.</td></tr>
+<tr><td><code>S2P</code></td><td>Splines to 3D polylines that follow the curve (fit-point splines and control-vertex splines, rational ones included), keeping the spline's layer and colour. A dialog asks for the distance between vertices - 0 for automatic, by curvature - and whether to delete the original. Select the splines first, or pick one when asked. Closed and periodic splines are left alone for now.</td></tr>
+</table>
+
+<h2>Contours and RLs</h2>
+<p>Contours are 2D polylines whose elevation is their RL.</p>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>RLD</code></td><td>Pick two points: a text with the difference in elevation (1 decimal) and a line between them, on layer <code>RLDIFF</code>.</td></tr>
+<tr><td><code>RLG</code></td><td>Pick two points: the grade as <code>1: N</code> (3 decimals), with a line between them, on layer <code>GRADE</code>; the text is scaled by <code>DIMSCALE</code>. The slope, percent and angle are printed on the command line.</td></tr>
+<tr><td><code>CTM</code></td><td>Pick a source contour, then pick contours to change: each takes the source's colour, layer, linetype, linetype scale, lineweight and RL.</td></tr>
+<tr><td><code>CTI</code></td><td>Give the start RL and an increment in the dialog, then pick the start contour. The start contour turns red; each contour you pick next turns yellow, takes the start contour's layer and linetype, and gets the next RL up.</td></tr>
+<tr><td><code>CTS</code></td><td>Select contours first. The dialog sets the minor and major layer names and colours, the major interval and how to round the elevations. All go to the minor layer (colour ByLayer); those on a multiple of the major interval go to the major layer.</td></tr>
+<tr><td><code>CCBL</code></td><td>Select contours first. Puts each on a layer named by its RL (with an optional prefix) and/or colours it by RL (cycling with the colour interval you give).</td></tr>
+</table>
+
+<h2>Batch</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>C*D</code></td><td>A dialog of commands to run in this drawing: your own commands (separated by <code>;</code>), layer 0 current, <code>PUA</code>, <code>PUB</code>, metric units, zoom extents in the Model tab and on every layout, a script file, and save. It runs them in that order. It runs in the current drawing only.</td></tr>
+<tr><td><code>ZXL</code></td><td>Zoom extents on every paper layout, then back to the layout you were on.</td></tr>
 </table>
 
 <h2>Xrefs</h2>
@@ -143,11 +194,12 @@ td:first-child { white-space:nowrap; width:9rem; }
 <h2>Help</h2>
 <table>
 <tr><th>Command</th><th>What it does</th></tr>
-<tr><td><code>TOOLSHELP</code></td><td>Opens this page.</td></tr>
+<tr><td><code>TOOLSHELP</code></td><td>Opens this page, and prints the version of the plugin library that is loaded on the command line (the plugin manager shows the version from <code>plugin.toml</code>, which can differ if an old library is still installed).</td></tr>
 </table>
 
 <h2>Good to know</h2>
 <ul>
+<li><code>TTAPPLY</code> is internal: the commands that ask you to pick something finish by running it to make their changes as one Undo step. You never need to type it.</li>
 <li>Every step of Steal is logged to <code>%TEMP%\ocs-tools.log</code>.</li>
 <li>If an alias does nothing, the command line shows what the host refused.</li>
 <li>The shortcuts that run several commands send each one separately and clear any command left waiting before the next.</li>

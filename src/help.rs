@@ -14,6 +14,9 @@ pub fn run(host: &mut dyn HostApi) {
         host.push_error(&format!("TOOLSHELP: could not write {}: {e}", path.display()));
         return;
     }
+    // The version is compiled into the library, so this shows which build is really loaded
+    // (the plugin manager shows the version from plugin.toml, which can differ).
+    host.push_output(&format!("Tools plugin v{} (library build)", env!("CARGO_PKG_VERSION")));
     match open(&path) {
         Ok(()) => host.push_output(&format!("Help opened: {}", path.display())),
         Err(e) => host.push_error(&format!("TOOLSHELP: could not open {}: {e}", path.display())),

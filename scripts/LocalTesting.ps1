@@ -8,7 +8,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$d = "$env:APPDATA\OpenCADStudio\plugins\com.beebeesix.ocs-plugin-tools"
+$d = "$env:APPDATA\OpenCADStudio\PluginsLocal\com.beebeesix.ocs-plugin-tools"
 New-Item -ItemType Directory -Path $d -Force | Out-Null
 
 Copy-Item "target\release\ocs_plugin_tools.dll" -Destination $d -Force

@@ -130,14 +130,15 @@ pub fn catalog_of(doc: &Document) -> Catalog {
 
 /// The paper-space layouts of a drawing, in tab order (the Model tab is not a layout here).
 pub fn source_layouts(doc: &Document) -> Vec<&Layout> {
-    let mut v: Vec<&Layout> = doc
-        .objects
-        .values()
-        .filter_map(|o| match o {
-            ObjectType::Layout(l) if !l.name.eq_ignore_ascii_case("model") => Some(l),
-            _ => None,
-        })
-        .collect();
+	let mut v: Vec<&Layout> = doc
+		.objects
+		.values()
+		.filter_map(|o| match o {
+			ObjectType::Layout(l) if !l.name.eq_ignore_ascii_case("model") => Some(l.as_ref()),
+			_ => None,
+		})
+		.collect();
+
     v.sort_by(|a, b| a.tab_order.cmp(&b.tab_order).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     v
 }

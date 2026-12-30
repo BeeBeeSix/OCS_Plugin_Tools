@@ -11,13 +11,21 @@ release notes are taken from). `scripts/release.ps1` moves the entries under
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-11-23
+## [0.4.0] - 2026-12-31
+
+### Added
+- **3V**: a point at every vertex of the selected 2D and 3D polylines and at the ends of lines.
+
+### Changed
+- Rebuilt against Open CAD Studio v2026.47 (plugin API 28).
+- **S2P** asks for the distance between vertices (0 = automatic, by curvature, as in SplineTo3DPoly.lsp) and whether to delete the original; the polyline keeps the spline's layer and colour. Select the splines first, or pick one.
+
+### Fixed
+- **3B** and **CTI** dialogs did not show: the host opens a dialog when a command starts, not after a pick. Both now ask first and pick afterwards.
 
 ### Fixed
 - **S2P** did nothing for splines drawn through fit points (they have no control points) and gave only the control polygon for the others. It now follows the curve of both kinds, as the host draws it; closed and periodic splines are skipped.
-- **API** Fixed for OCS-V2026.47
 
-## [0.2.4] - 2026-11-19
 ### Added
 - Ported from the old VBA macros: **3PB**, **3PP**, **3PV** (RL blocks / points on a 3D polyline), **3B** (make breaklines), **3P2P**, **2P3P**, **3P0**, **3DF**, **3DL**, **S2P** (polyline conversions), **RLD**, **RLG** (RL difference, grade), **CTM**, **CTI**, **CTS**, **CCBL** (contours), **C*D** (batch runner, this drawing only) and **ZXL** (zoom extents on every layout). An internal `TTAPPLY` command applies the changes of the pick-driven ones.
 - `TOOLSHELP` also prints the version of the loaded library, to tell an old library from a new one.
